@@ -77,8 +77,9 @@ case "$*" in
     fi
     for a in "$@"; do case $a in
       content=*) new=${a#content=} ;;
-      sha=*) [ "${a#sha=}" = "$(cksum <"$FAKE.s" | tr -d ' ')" ] || exit 1 ;;
+      sha=*) sha=${a#sha=} ;;
     esac; done
+    [ "${sha:-}" = "$(cksum <"$FAKE.s" | tr -d ' ')" ] || exit 1
     printf '%s' "$new" | jq -Rr @base64d >"$FAKE.s" ;;
   *contents*) jq -n --arg c "$(base64 <"$FAKE.s")" --arg s "$(cksum <"$FAKE.s" | tr -d ' ')" '{content: $c, sha: $s}' ;;
   *comments*) cat "$FAKE.c" ;;
@@ -102,7 +103,7 @@ signed true '[556,555]' 'earlier signatures stay' '{"signedContributors":[{"id":
 : >"$FAKE.race"
 signed true '[777,555]' 'someone else signs at the same time' "$none" "$yes"
 : >"$FAKE.deny"
-signed true '[]' 'signed, but GitHub refuses the write' "$none" "$yes"
+signed false '[]' 'signed, but GitHub refuses the write' "$none" "$yes"
 rm "$FAKE.deny"
 signed false '[556]' 'someone else signs' '{"signedContributors":[{"id":556}]}' '[{"user":{"id":556},"body":"I agree."}]'
 signed false '[]' 'opener says something else' "$none" '[{"user":{"id":555},"body":"I agree. Not!"}]'

@@ -41,4 +41,5 @@ for try in 1 2 3; do
   fetch
   if recorded >/dev/null 2>&1; then echo 'signed before'; exit 0; fi
 done
-echo "::warning::Signed on this pull request, but the signature wasn't recorded: run this check again."
+echo "::error::Signed on this pull request, but the signature couldn't be recorded: run this check again."
+exit 1
