@@ -6,6 +6,11 @@ on:
   workflow_call:
 permissions:
   contents: read
+# Prefixed so the called workflow never shares the caller's github.workflow concurrency group
+# and cancels its own caller.
+concurrency:
+  group: "dco-check-${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
 jobs:
   dco:
     # Dependabot signs off as support@github.com but authors as its noreply address, so the check
@@ -15,6 +20,7 @@ jobs:
     # counts as passing for the ruleset.
     if: ${{ !(github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       # Fail closed: with an empty repository or ref, actions/checkout falls back to the caller's
       # pull request, which would then supply its own script.
@@ -59,8 +65,9 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
           # In the maintainer's own pull requests (scripts/own-pr.sh), commits by the maintainer,
           # Claude and Dependabot need no matching sign-off. Everyone else's still do, and in any
-          # other pull request all of them do.
+          # other pull request all of them do. Set the DCO_EXEMPT_EMAILS variable to override the
+          # default list (space-separated, lower case).
           DCO_EXEMPT_EMAILS: >-
             ${{ steps.own.outputs.own == 'true' &&
-            'github@fernandomiguel.net 168366+fernandomiguel@users.noreply.github.com noreply@anthropic.com 49699333+dependabot[bot]@users.noreply.github.com' || '' }}
+            (vars.DCO_EXEMPT_EMAILS || '168366+fernandomiguel@users.noreply.github.com noreply@anthropic.com 49699333+dependabot[bot]@users.noreply.github.com') || '' }}
         run: ../host/scripts/check-dco.sh "$BASE..$HEAD"
