@@ -58,11 +58,21 @@ jobs:
       group: cla-${{ github.event.pull_request.number || github.event.issue.number }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
+      # Fail closed: with an empty repository or ref, actions/checkout falls back to the caller's
+      # default branch or pull request, which would then supply its own script.
+      - name: Resolve the script's source
+        env:
+          HOST_REPO: ${{ job.workflow_repository }}
+          SCRIPT_REF: ${{ job.workflow_sha }}
+        run: |
+          echo "script: $HOST_REPO@$SCRIPT_REF"
+          if [ -z "$HOST_REPO" ] || [ -z "$SCRIPT_REF" ]; then echo "::error::unknown script source"; exit 1; fi
       # Only this file's own repo, at the commit the caller pinned: never the pull request.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: CarregaErvilhas/.github
+          repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
           path: host
           persist-credentials: false

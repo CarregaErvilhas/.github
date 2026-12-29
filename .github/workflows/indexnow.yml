@@ -22,9 +22,14 @@ on:
         type: string
         default: ""
 permissions: {}
+# Prefixed so the called workflow never shares the caller's github.workflow concurrency group.
+concurrency:
+  group: "indexnow-${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: false
 jobs:
   submit:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     continue-on-error: true
     env:
       HOST: ${{ inputs.host }}
