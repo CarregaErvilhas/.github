@@ -58,7 +58,7 @@ The script comes from this repo, never from the caller's checkout, so a pull req
 
 This repo calls the workflow by local path, which resolves to the pull request's own merge commit. For that case only, the script is taken from the pull request's base commit.
 
-In the maintainer's own pull requests, commits by the maintainer, Claude and Dependabot pass without a matching sign-off (by default, the maintainer's GitHub noreply address, `noreply@anthropic.com` and Dependabot's noreply address; set the `DCO_EXEMPT_EMAILS` organisation or repository variable to replace that space-separated list). Anyone else's commit still needs one. A pull request is the maintainer's own when all three hold:
+In the maintainer's own pull requests, commits by the maintainer, Claude and Dependabot pass without a matching sign-off (by default, the maintainer's GitHub noreply address, `noreply@anthropic.com` and Dependabot's noreply address; set the `DCO_EXEMPT_EMAILS` organisation or repository variable to replace that space-separated list; addresses are matched case-insensitively, though lowercase is recommended). Anyone else's commit still needs one. A pull request is the maintainer's own when all three hold:
 
 1. the maintainer or Dependabot opened it;
 2. its branch is in the repo itself, not in a fork;
